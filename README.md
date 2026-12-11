@@ -110,7 +110,7 @@ Les listes de valeurs fixées par la spécification sont dans `reference-data/`.
 | `statut-plan.csv`, `role-porteur-plan.csv`, `statut-fiche-action.csv` | plans et fiches action | §4.2 |
 | `statut-participation.csv` | `statut` d'une participation | §4.3 |
 | `type-plan-financement.csv` | `typePlan` d'un plan de financement | §4.4 |
-| `nomenclature-label.csv`, `valeur-budget-vert.csv` | `nomenclature` et `valeur` d'un label | §4.5 |
+| `nomenclature-label.csv`, `axe-budget-vert.csv`, `valeur-budget-vert.csv` | `nomenclature`, `code` (axe Budget vert) et `valeur` d'un label | §4.5 |
 | `base-budget.csv`, `etat-engagement.csv`, `motif-cloture.csv` | module Instruction | §4.6 |
 | `role-membre-consortium.csv` | `role` d'un membre | §4.7 |
 | `nature-projet.csv`, `type-acteur.csv`, `type-relation.csv` | profil de diffusion | §5.1, §3.4 |

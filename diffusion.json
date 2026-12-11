@@ -731,12 +731,12 @@
           "$ref": "schema.json#/$defs/nomenclatureLabel"
         },
         "code": {
-          "description": "Code dans la version en vigueur du référentiel de la nomenclature.",
+          "description": "Code dans la version en vigueur du référentiel de la nomenclature ; pour Budget vert, l'axe.",
           "type": "string",
           "minLength": 1
         },
         "valeur": {
-          "description": "Pour Budget vert : Favorable, Neutre, Défavorable ou Non coté.",
+          "description": "Pour Budget vert : Favorable, Neutre, Défavorable ou Non coté, sur l'axe donné par code ; vide ailleurs.",
           "type": [
             "string",
             "null"
@@ -761,6 +761,43 @@
         }
       },
       "allOf": [
+        {
+          "description": "Règle (§4.5) : pour Budget vert, code est l'axe et valeur vaut Favorable, Neutre, Défavorable ou Non coté ; ailleurs, valeur est vide.",
+          "if": {
+            "required": [
+              "nomenclature"
+            ],
+            "properties": {
+              "nomenclature": {
+                "const": "Budget vert"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "code": {
+                "$ref": "schema.json#/$defs/axeBudgetVert"
+              },
+              "valeur": {
+                "anyOf": [
+                  {
+                    "$ref": "schema.json#/$defs/valeurBudgetVert"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "valeur": {
+                "type": "null"
+              }
+            }
+          }
+        },
         {
           "description": "Règle (§2) : la confiance n'est portée que par une valeur Calculé.",
           "if": {

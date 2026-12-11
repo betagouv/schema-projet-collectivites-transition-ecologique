@@ -47,6 +47,7 @@ INVALIDES = {
     "invalides/financement-autofinancement-publie.json": ("schema.json", "financementSeul", "origine"),
     "invalides/diffusion-personne-physique-avec-commune.json": ("diffusion.json", "projet", "implantation"),
     "invalides/diffusion-sans-ouverture.json": ("diffusion.json", "projet", "ouverture"),
+    "invalides/projet-label-budget-vert-sans-axe.json": ("schema.json", "projet", "code"),
 }
 
 # liste de valeurs -> [(fichier de schéma, définition, relation)] ; relation : "egal" ou "inclus"
@@ -68,6 +69,7 @@ LISTES = {
     "type-plan-financement.csv": [("schema.json", "typePlanFinancement", "egal")],
     "nomenclature-label.csv": [("schema.json", "nomenclatureLabel", "egal")],
     "valeur-budget-vert.csv": [("schema.json", "valeurBudgetVert", "egal")],
+    "axe-budget-vert.csv": [("schema.json", "axeBudgetVert", "egal")],
     "base-budget.csv": [("schema.json", "budgetBase", "egal")],
     "etat-engagement.csv": [("schema.json", "etatEngagement", "egal")],
     "motif-cloture.csv": [("schema.json", "motifCloture", "egal")],
