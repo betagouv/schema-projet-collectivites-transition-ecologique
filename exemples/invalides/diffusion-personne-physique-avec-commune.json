@@ -4,10 +4,12 @@
     "COM-00001"
   ],
   "porteurTypeActeur": "Personne physique",
+  "porteurProtection": "Personne physique",
   "provenances": [
     {
       "provenance": "exemple-liste-publiee",
-      "idSource": "exemple-opaque-7f3a"
+      "idSource": "exemple-opaque-7f3a",
+      "apport": "Financement"
     }
   ],
   "origines": {
@@ -30,7 +32,8 @@
       "provenances": [
         {
           "provenance": "exemple-liste-publiee",
-          "idSource": "exemple-opaque-7f3a"
+          "idSource": "exemple-opaque-7f3a",
+          "apport": "Financement"
         }
       ],
       "ouverture": "ouvert"

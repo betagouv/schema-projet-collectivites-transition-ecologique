@@ -114,6 +114,9 @@
             "null"
           ]
         },
+        "porteurProtection": {
+          "$ref": "#/$defs/porteurProtection"
+        },
         "natureObjet": {
           "$ref": "#/$defs/natureObjet"
         },
@@ -216,19 +219,22 @@
       },
       "allOf": [
         {
-          "description": "Règle (§5.4) : une personne physique est servie comme une ligne anonyme : ni description, ni SIRET, ni SIREN du porteur, ni localisations, ni collectivité responsable, et le département seulement pour implantation.",
+          "description": "Règle (§5.4) : un porteur personne physique est servi comme une ligne anonyme : intitulé neutre, ni description, ni SIRET, ni SIREN du porteur, ni localisations, ni collectivité responsable, et le département seulement pour implantation.",
           "if": {
             "required": [
-              "nom"
+              "porteurProtection"
             ],
             "properties": {
-              "nom": {
-                "const": "Aide à une personne physique"
+              "porteurProtection": {
+                "const": "Personne physique"
               }
             }
           },
           "then": {
             "properties": {
+              "nom": {
+                "const": "Aide à une personne physique"
+              },
               "description": {
                 "type": "null"
               },
@@ -264,6 +270,81 @@
                     "type": "array",
                     "items": {
                       "pattern": "^DEP-"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "description": "Règle (§5.4) : l'intitulé « Aide à une personne physique » est réservé aux lignes marquées porteurProtection = Personne physique.",
+          "if": {
+            "required": [
+              "nom"
+            ],
+            "properties": {
+              "nom": {
+                "const": "Aide à une personne physique"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "porteurProtection"
+            ],
+            "properties": {
+              "porteurProtection": {
+                "const": "Personne physique"
+              }
+            }
+          }
+        },
+        {
+          "description": "Règle (§5.4) : un porteur de nature inconnue est servi par son département seulement : ni SIRET, ni SIREN du porteur, ni collectivité responsable, ni commune.",
+          "if": {
+            "required": [
+              "porteurProtection"
+            ],
+            "properties": {
+              "porteurProtection": {
+                "const": "Nature inconnue"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "porteurSiret": {
+                "type": "null"
+              },
+              "porteurSiren": {
+                "type": "null"
+              },
+              "collectiviteResponsableSiren": {
+                "type": "null"
+              },
+              "localisations": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                ]
+              },
+              "implantation": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "not": {
+                        "pattern": "^COM-"
+                      }
                     }
                   }
                 ]
@@ -388,8 +469,8 @@
           "description": "SIREN du bénéficiaire, s'il diffère du porteur du projet ou s'il n'y a pas de projet. Clé de rattachement d'un financement sans projet."
         },
         "origine": {
-          "$ref": "#/$defs/origine",
-          "description": "Déclaré, Instruit, Publié ou Calculé (§2).",
+          "$ref": "schema.json#/$defs/origine",
+          "description": "Déclaré, Instruit ou Publié (§3.2) ; jamais Calculé : l'origine d'une ligne est celle de sa source.",
           "type": "string"
         },
         "planFinancement": {
@@ -400,7 +481,18 @@
           ]
         },
         "plan": {
-          "description": "Module Plans et fiches (§4.2) : plan ou fiche action que l'aide sert quand elle ne finance pas un projet.",
+          "description": "Module Plans et fiches (§4.2) : clé du plan que l'aide sert quand elle ne finance pas un projet.",
+          "anyOf": [
+            {
+              "$ref": "schema.json#/$defs/cle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fiche": {
+          "description": "Module Plans et fiches (§4.2) : clé de la fiche action que l'aide sert quand elle ne finance pas un projet.",
           "anyOf": [
             {
               "$ref": "schema.json#/$defs/cle"
@@ -896,12 +988,13 @@
           "description": "Dépenses retenues, en euros hors taxes."
         },
         "tauxAide": {
-          "description": "Taux de l'aide.",
+          "description": "Taux de l'aide, en pourcentage de 0 à 100.",
           "type": [
             "number",
             "null"
           ],
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 100
         },
         "rangPriorite": {
           "description": "Rang de priorité donné par la préfecture.",
@@ -937,12 +1030,56 @@
       ]
     },
     "provenances": {
-      "description": "Clé de chaque source qui a apporté l'objet (§5.1).",
+      "description": "Chaque source qui a apporté l'objet : sa clé et ce qu'elle apporte (§5.1).",
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "schema.json#/$defs/cle"
+        "$ref": "#/$defs/provenance"
       }
+    },
+    "provenance": {
+      "title": "Provenance servie",
+      "description": "Clé de l'objet dans une source, et ce que la source apporte (§5.1).",
+      "type": "object",
+      "required": [
+        "provenance",
+        "idSource",
+        "apport"
+      ],
+      "properties": {
+        "provenance": {
+          "description": "Code de la provenance (§3.4).",
+          "type": "string",
+          "minLength": 1
+        },
+        "idSource": {
+          "description": "Identifiant de l'objet dans la source.",
+          "type": "string",
+          "minLength": 1
+        },
+        "apport": {
+          "$ref": "#/$defs/apport"
+        }
+      }
+    },
+    "apport": {
+      "description": "Ce que la source apporte (§5.1). Un projet dont toutes les provenances apportent un Financement est un projet déduit (§6).",
+      "type": "string",
+      "enum": [
+        "Projet",
+        "Fiche action",
+        "Plan",
+        "Financement",
+        "Marché"
+      ]
+    },
+    "porteurProtection": {
+      "description": "Pourquoi la ligne est servie réduite (§5.4) : Personne physique ou Nature inconnue. Absent quand la ligne n'est pas réduite.",
+      "type": "string",
+      "enum": [
+        "Personne physique",
+        "Nature inconnue"
+      ]
     },
     "origines": {
       "description": "Pour chaque champ dont la valeur a été choisie entre plusieurs sources ou calculée : la provenance retenue et l'origine (§5.2). Un champ absent vient tel quel de la seule provenance de l'objet.",

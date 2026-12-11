@@ -36,7 +36,7 @@ Les modules :
 
 | Module | Dans le projet | Dans le financement | Statut |
 |---|---|---|---|
-| Plans et fiches (§4.2) | `plansTransition`, `fichesAction`, `plans`, `fiches` | `plan` | au contrat |
+| Plans et fiches (§4.2) | `plansTransition`, `fichesAction`, `plans`, `fiches` | `plan`, `fiche` | au contrat |
 | Programmes et contrats (§4.3) | `participations` | | au contrat |
 | Plan de financement (§4.4) | `plansFinancement`, `besoins` | `planFinancement` | au contrat |
 | Labels (§4.5) | `labels` (aussi dans une fiche action) | | au contrat |
@@ -44,17 +44,15 @@ Les modules :
 | Consortium (§4.7) | `consortium` | | facultatif |
 | Indicateurs (§4.8) | `indicateurs` | | facultatif, gardé en base et non servi ; champs à définir |
 
-La spécification ne nomme pas tous les blocs de modules. Les noms `plansTransition`, `fichesAction`, `participations`, `plansFinancement`, `labels`, `consortium` et `indicateurs` sont proposés ici et soumis à la consultation.
-
 Règles communes aux deux profils :
 
 - un champ vide est absent ou `null` ;
 - un champ que le schéma ne décrit pas est accepté : une source n'a pas à trier ce qu'elle envoie (§1.2) ;
 - les champs obligatoires (*) sont dans `required` ; « l'un des deux » (**), `aideId` ou `financeur`, est une règle `anyOf` ;
 - formats : SIREN de 9 chiffres, SIRET de 14 chiffres, codes géographiques préfixés `COM-`, `DEP-` ou `REG-`, dates au format `AAAA-MM-JJ`, montants en euros en nombres entiers ;
-- le schéma décrit un objet à la fois ; la façon de regrouper plusieurs objets dans un envoi n'est pas fixée par la spécification.
+- un envoi de plusieurs objets est un tableau JSON, que `schema.json` valide en entier ; le format JSON Lines, un objet par ligne, est aussi accepté, chaque ligne se validant seule (§3).
 
-Quelques règles de la spécification ne s'expriment pas en JSON Schema et ne sont donc pas vérifiées par ces fichiers : un seul plan de financement par provenance, projet et type (§4.4) ; la stabilité des identifiants d'un envoi à l'autre ; le financeur d'une ligne d'autofinancement, qui est le porteur du projet (§3.2) ; l'appartenance d'un code à son référentiel (§3.4).
+Quelques règles de la spécification ne s'expriment pas en JSON Schema et ne sont donc pas vérifiées par ces fichiers : un seul plan de financement par provenance, projet et type (§4.4) ; la stabilité des identifiants d'un envoi à l'autre ; le financeur d'une ligne d'autofinancement, qui est le porteur du projet (§3.2) ; la protection d'un bénéficiaire ou d'un membre de consortium personne physique ou de nature inconnue (§5.4) ; l'appartenance d'un code à son référentiel (§3.4).
 
 ## Fichiers du dépôt
 
@@ -65,7 +63,8 @@ Quelques règles de la spécification ne s'expriment pas en JSON Schema et ne so
 | [`diffusion.json`](diffusion.json) | Le profil de diffusion en JSON Schema : un projet servi par l'API. Il reprend des définitions de `schema.json`. |
 | [`schemas.yml`](schemas.yml) | La déclaration des schémas pour [schema.data.gouv.fr](https://schema.data.gouv.fr). |
 | [`reference-data/`](reference-data) | Les listes de valeurs, une par fichier CSV (`code`, `libelle`, `definition`). |
-| [`exemples/`](exemples) | Des exemples fictifs : un projet avec ses financements, un projet avec des modules, un financement seul, un financement sans projet ; dans `exemples/diffusion/`, deux projets servis ; dans `exemples/invalides/`, des exemples qui doivent échouer, pour les tests. |
+| [`exemples/`](exemples) | Des exemples fictifs : un projet avec ses financements, un projet avec des modules, un financement seul, un financement sans projet, un financement rattaché à un plan, un envoi en tableau JSON (`envoi.json`) et en JSON Lines (`envoi.jsonl`) ; dans `exemples/diffusion/`, trois projets servis, dont une personne physique et un porteur de nature inconnue ; dans `exemples/invalides/`, des exemples qui doivent échouer, pour les tests. |
+| [`scripts/valider_jsonl.py`](scripts/valider_jsonl.py) | La validation d'un fichier JSON Lines, ligne par ligne. |
 | [`tests/verifier_depot.py`](tests/verifier_depot.py) | Les contrôles du dépôt : schémas, exemples, concordance des listes de valeurs. |
 | [`.github/workflows/`](.github/workflows) | L'intégration continue : contrôles du dépôt et cohérence de la version. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Les changements d'une version à l'autre. |
@@ -78,10 +77,17 @@ Avec [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema) :
 
 ```bash
 pip install check-jsonschema
-# un projet ou un financement envoyé par une source
-check-jsonschema --schemafile schema.json mon-projet.json
+# un projet, un financement seul, ou un tableau de ces objets, envoyé par une source
+check-jsonschema --schemafile schema.json mon-envoi.json
 # un projet servi par l'API
 check-jsonschema --schemafile diffusion.json projet-servi.json
+```
+
+Un fichier JSON Lines se valide ligne par ligne :
+
+```bash
+pip install jsonschema
+python scripts/valider_jsonl.py mon-envoi.jsonl
 ```
 
 `diffusion.json` fait référence à `schema.json` : gardez les deux fichiers dans le même dossier. Tout validateur JSON Schema qui gère le draft 2020-12 convient aussi.
@@ -113,7 +119,7 @@ Les listes de valeurs fixées par la spécification sont dans `reference-data/`.
 | `nomenclature-label.csv`, `axe-budget-vert.csv`, `valeur-budget-vert.csv` | `nomenclature`, `code` (axe Budget vert) et `valeur` d'un label | §4.5 |
 | `base-budget.csv`, `etat-engagement.csv`, `motif-cloture.csv` | module Instruction | §4.6 |
 | `role-membre-consortium.csv` | `role` d'un membre | §4.7 |
-| `nature-projet.csv`, `type-acteur.csv`, `type-relation.csv` | profil de diffusion | §5.1, §3.4 |
+| `nature-projet.csv`, `type-acteur.csv`, `type-relation.csv`, `apport.csv`, `porteur-protection.csv` | profil de diffusion | §5.1, §5.4, §3.4 |
 
 Les référentiels tenus par l'API ne sont pas copiés ici (§3.4) : provenances, organismes (financeurs et instructeurs), programmes de financement, catégories juridiques, types de plan, programmes et contrats, nomenclatures de classification. Chacun a sa propre version, indépendante de celle du schéma. Le schéma vérifie la forme de ces codes, pas leur valeur. La spécification prévoit leur publication avec le noyau ; leur adresse sera indiquée ici. Les nomenclatures des thématiques, des sites, des interventions et des leviers sont déjà consultables sur l'API : [thématiques](https://api.collectivites.beta.gouv.fr/referentiel/v1/thematiques), [sites](https://api.collectivites.beta.gouv.fr/referentiel/v1/sites), [interventions](https://api.collectivites.beta.gouv.fr/referentiel/v1/interventions), [leviers](https://api.collectivites.beta.gouv.fr/referentiel/v1/leviers).
 

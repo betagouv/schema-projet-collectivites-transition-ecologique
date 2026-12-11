@@ -1,7 +1,8 @@
 """Contrôles du dépôt, lancés par l'intégration continue (.github/workflows/test.yml).
 
 1. schema.json et diffusion.json respectent JSON Schema (draft 2020-12).
-2. Les exemples valides le sont ; chaque exemple invalide échoue, pour la raison attendue.
+2. Les exemples valides le sont ; chaque exemple invalide échoue, pour la raison attendue. Un
+   exemple JSON Lines (.jsonl) est validé ligne par ligne.
 3. Les listes de valeurs de reference-data/ concordent avec les enum des schémas.
 
 Lancement, depuis la racine du dépôt : python tests/verifier_depot.py
@@ -19,9 +20,13 @@ from referencing import Registry, Resource
 RACINE = Path(__file__).resolve().parent.parent
 EXEMPLES = RACINE / "exemples"
 
-# exemple -> (fichier de schéma, définition visée)
+# exemple -> (fichier de schéma, définition visée ; None : la racine seulement)
 VALIDES = {
     "projet-avec-financements.json": ("schema.json", "projet"),
+    "financement-rattache-a-un-plan.json": ("schema.json", "financementSeul"),
+    "envoi.json": ("schema.json", "envoi"),
+    "envoi.jsonl": ("schema.json", None),
+    "diffusion/projet-nature-inconnue.json": ("diffusion.json", "projet"),
     "projet-avec-modules.json": ("schema.json", "projet"),
     "financement-seul.json": ("schema.json", "financementSeul"),
     "financement-sans-projet.json": ("schema.json", "financementSeul"),
@@ -48,6 +53,11 @@ INVALIDES = {
     "invalides/diffusion-personne-physique-avec-commune.json": ("diffusion.json", "projet", "implantation"),
     "invalides/diffusion-sans-ouverture.json": ("diffusion.json", "projet", "ouverture"),
     "invalides/projet-label-budget-vert-sans-axe.json": ("schema.json", "projet", "code"),
+    "invalides/financement-taux-hors-bornes.json": ("schema.json", "financementSeul", "tauxAide"),
+    "invalides/envoi-avec-objet-invalide.json": ("schema.json", "envoi", "statut"),
+    "invalides/diffusion-nature-inconnue-avec-siret.json": ("diffusion.json", "projet", "porteurSiret"),
+    "invalides/diffusion-financement-calcule.json": ("diffusion.json", "projet", "origine"),
+    "invalides/diffusion-provenance-sans-apport.json": ("diffusion.json", "projet", "apport"),
 }
 
 # liste de valeurs -> [(fichier de schéma, définition, relation)] ; relation : "egal" ou "inclus"
@@ -77,6 +87,8 @@ LISTES = {
     "nature-projet.csv": [("diffusion.json", "natureObjet", "egal")],
     "type-acteur.csv": [("diffusion.json", "typeActeur", "egal")],
     "type-relation.csv": [("diffusion.json", "typeRelation", "egal")],
+    "apport.csv": [("diffusion.json", "apport", "egal")],
+    "porteur-protection.csv": [("diffusion.json", "porteurProtection", "egal")],
 }
 
 erreurs: list[str] = []
@@ -85,6 +97,14 @@ erreurs: list[str] = []
 def charger(chemin: Path):
     with open(chemin, encoding="utf-8") as f:
         return json.load(f)
+
+
+def objets(chemin: Path) -> list:
+    """Les objets à valider : le contenu d'un fichier JSON, ou chaque ligne d'un fichier JSON Lines."""
+    if chemin.suffix == ".jsonl":
+        with open(chemin, encoding="utf-8") as f:
+            return [json.loads(ligne) for ligne in f if ligne.strip()]
+    return [charger(chemin)]
 
 
 def registre(schemas: dict) -> Registry:
@@ -125,10 +145,13 @@ def verifier_schemas() -> dict:
 
 def verifier_exemples(reg: Registry) -> None:
     for exemple, (fichier, definition) in VALIDES.items():
-        donnee = charger(EXEMPLES / exemple)
-        for v in (validateur(reg, fichier), validateur(reg, fichier, definition)):
-            for e in v.iter_errors(donnee):
-                erreurs.append(f"{exemple} devrait être valide : {e.json_path} {e.message}")
+        validateurs = [validateur(reg, fichier)]
+        if definition:
+            validateurs.append(validateur(reg, fichier, definition))
+        for n, donnee in enumerate(objets(EXEMPLES / exemple), 1):
+            for v in validateurs:
+                for e in v.iter_errors(donnee):
+                    erreurs.append(f"{exemple} ({n}) devrait être valide : {e.json_path} {e.message}")
     for exemple, (fichier, definition, attendu) in INVALIDES.items():
         donnee = charger(EXEMPLES / exemple)
         if validateur(reg, fichier).is_valid(donnee):
@@ -136,7 +159,7 @@ def verifier_exemples(reg: Registry) -> None:
         trouvees = [f for e in validateur(reg, fichier, definition).iter_errors(donnee) for f in feuilles(e)]
         if not any(attendu in f.json_path or attendu in f.message for f in trouvees):
             erreurs.append(f"{exemple} : aucune erreur ne porte sur {attendu}")
-    for chemin in sorted(EXEMPLES.rglob("*.json")):
+    for chemin in sorted([*EXEMPLES.rglob("*.json"), *EXEMPLES.rglob("*.jsonl")]):
         relatif = chemin.relative_to(EXEMPLES).as_posix()
         if relatif not in VALIDES and relatif not in INVALIDES:
             erreurs.append(f"{relatif} : exemple non déclaré dans tests/verifier_depot.py")

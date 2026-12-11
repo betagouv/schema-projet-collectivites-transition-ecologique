@@ -21,11 +21,13 @@
   "provenances": [
     {
       "provenance": "mec",
-      "idSource": "exemple-projet-0001"
+      "idSource": "exemple-projet-0001",
+      "apport": "Projet"
     },
     {
       "provenance": "exemple-instruction",
-      "idSource": "exemple-dossier-0042"
+      "idSource": "exemple-dossier-0042",
+      "apport": "Financement"
     }
   ],
   "origines": {
@@ -83,7 +85,8 @@
       "provenances": [
         {
           "provenance": "mec",
-          "idSource": "exemple-financement-0001"
+          "idSource": "exemple-financement-0001",
+          "apport": "Financement"
         }
       ],
       "ouverture": "ouvert"

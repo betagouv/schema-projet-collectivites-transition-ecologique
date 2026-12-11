@@ -1,0 +1,6 @@
+code,libelle,definition
+Projet,Projet,
+Fiche action,Fiche action,
+Plan,Plan,
+Financement,Financement,Un projet dont toutes les provenances apportent un financement est un projet déduit.
+Marché,Marché,"Un marché public est une trace de dépense, jamais un projet ni un financement."

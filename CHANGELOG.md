@@ -8,6 +8,7 @@ Version soumise aux partenaires ; les retours sont attendus avant le 18 décembr
 
 - Passage de Frictionless (Table Schema et Data Package) à JSON Schema, draft 2020-12 : `schema.json` (profil d'échange) et `diffusion.json` (profil de diffusion), déclarés dans `schemas.yml`.
 - La spécification, `specification.md`, fait référence ; les fichiers JSON Schema en sont la forme machine.
+- Un envoi de plusieurs objets est un tableau JSON ; le format JSON Lines, un objet par ligne, est aussi accepté.
 - Retrait de `datapackage.json`, `projets-territoire/` et `collectivites/`.
 
 ### Modèle
@@ -18,7 +19,7 @@ Version soumise aux partenaires ; les retours sont attendus avant le 18 décembr
 - Le financement est aligné sur la base des aides : `aideId`, `financeur`, `instructeur`, `programme`, `formeAide`, `finalite`, et un statut commun en sept valeurs qui garde le libellé d'origine.
 - Les montants sont en euros ; les coûts sont hors taxes et leur nom finit par `HT`.
 - Les besoins plus spécifiques sont des modules : plans et fiches, programmes et contrats, plan de financement, labels, instruction, consortium, indicateurs.
-- Le profil de diffusion décrit ce que l'API ajoute : provenances, origines, ouverture de chaque ligne, bloc `instruction` réservé aux services de l'État, protection des personnes physiques.
+- Le profil de diffusion décrit ce que l'API ajoute : provenances et leur apport, origines, ouverture de chaque ligne, bloc `instruction` réservé aux services de l'État, protection des personnes physiques et des porteurs de nature inconnue (`porteurProtection`), projets déduits d'un financement.
 - Le §8 de la spécification donne la correspondance avec la v0.2, champ par champ.
 
 ### Listes de valeurs

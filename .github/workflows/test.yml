@@ -22,3 +22,4 @@ jobs:
         check-jsonschema --check-metaschema schema.json diffusion.json
         check-jsonschema --schemafile schema.json exemples/*.json
         check-jsonschema --schemafile diffusion.json exemples/diffusion/*.json
+        python scripts/valider_jsonl.py exemples/envoi.jsonl

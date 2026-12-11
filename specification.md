@@ -48,7 +48,7 @@ Pourquoi : un producteur ne doit connaître que deux objets, le projet et le fin
 
 ## 3. Profil d'échange (le noyau)
 
-Le noyau définit les deux objets qu'une source peut envoyer : des projets, des financements, ou les deux. Un projet sans financement, au stade idée par exemple, est un envoi complet. Les champs marqués * sont obligatoires ; pour deux champs marqués **, l'un des deux au moins est obligatoire.
+Le noyau définit les deux objets qu'une source peut envoyer : des projets, des financements, ou les deux. Un projet sans financement, au stade idée par exemple, est un envoi complet. Un envoi de plusieurs objets est un tableau JSON dont chaque élément est un projet ou un financement seul ; le format JSON Lines, un objet par ligne, est aussi accepté. Pourquoi : un tableau se valide en entier avec le schéma ; JSON Lines convient aux gros volumes, chaque ligne se validant seule. Les champs marqués * sont obligatoires ; pour deux champs marqués **, l'un des deux au moins est obligatoire.
 
 ### 3.1 Projet
 
@@ -85,7 +85,7 @@ Un projet est une opération concrète, portée et localisée, quelle que soit s
 - un plan ou une fiche action (module Plans et fiches, §4.2) : un poste financé qui sert un SAGE, un PAPI ou un contrat territorial ;
 - pour une aide de fonctionnement ou de moyens humains, son bénéficiaire. L'ETL en dérive en plus un rattachement probable (un chargé de mission pour mettre à jour un PCAET se rattache à ce plan), écrit dans une table interne et non servi.
 
-À l'échange, la clé du projet est facultative : une source qui ne connaît pas de projet n'en invente pas. Un financement porte toujours au moins le SIREN de son bénéficiaire ou de son porteur : il n'est jamais orphelin. Pourquoi : beaucoup d'aides (fonctionnement, moyens humains, dispositifs) ne correspondent à aucun projet ; leur imposer un projet créerait des projets fictifs.
+À l'échange, la clé du projet est facultative : une source qui ne connaît pas de projet n'en invente pas. Un financement est toujours rattaché : à un projet (il est imbriqué dans son projet, ou il en porte la clé dans `projet`), à un plan ou à une fiche action (`plan`, `fiche`), ou à son bénéficiaire (`beneficiaireSiren` ou `beneficiaireSiret`) ; il n'est jamais orphelin. Pourquoi : beaucoup d'aides (fonctionnement, moyens humains, dispositifs) ne correspondent à aucun projet ; leur imposer un projet créerait des projets fictifs.
 
 | Champ | Type | Définition | Pourquoi |
 |---|---|---|---|
@@ -149,6 +149,8 @@ Les correspondances de l'API Fonds vert (classé sans suite) et de MEC (non obte
 
 Chaque référentiel a sa version, indépendante de celle du schéma, et sa table de correspondance vers la version précédente (ancien code, nouveau code, nature du changement : renommé, fusionné, scindé, retiré, nouveau). Le schéma ne fige aucune valeur de référentiel : changer de version n'est pas un changement de schéma, mais c'est un changement de valeurs pour les consommateurs, annoncé à l'avance comme un changement cassant. Pourquoi : un référentiel évolue plus vite qu'un schéma ; versionner séparément évite de publier un schéma pour chaque code.
 
+Les listes de valeurs écrites dans ce document (statut, forme de l'aide, finalité, phase, nature du projet, et les autres listes des sections précédentes) ne sont pas des référentiels : ce sont des vocabulaires du schéma, fermés, qui ne changent qu'avec une nouvelle version du schéma (§8). Pourquoi : les consommateurs comptent et filtrent sur ces valeurs ; en changer est un changement de schéma, annoncé comme tel.
+
 | Référentiel | Contenu | Pourquoi |
 |---|---|---|
 | Provenances | code, libellé, producteur. Liste fermée : une source n'envoie que des codes de cette liste | une clé n'a de sens que si les codes sont connus |
@@ -158,7 +160,6 @@ Chaque référentiel a sa version, indépendante de celle du schéma, et sa tabl
 | Types de plan | PCAET, plan d'adaptation, projet de territoire, plan d'électrification, CRTE, TEN, ABC… | un plan fusionné porte plusieurs types |
 | Programmes et contrats | CRTE, PVD, ACV, Villages d'avenir, ORT, COP, OPAH, contrat de ruralité, CPER… | |
 | Nomenclatures de classification | thématiques, sites, interventions, leviers de la planification écologique (SGPE), compétences M57, axes du budget vert | utilisées par le module Labels (§4.5) |
-| Statut, forme de l'aide, finalité, phase, nature du projet | listes des sections précédentes | |
 
 La **date de dernière collecte** et la **couverture déclarée** d'une source (segment : porteurs, thématiques ou dispositifs, territoires, années ; niveau `Exhaustif`, `Partiel`, `Non visé`) décrivent une source et changent sans nouvelle version du référentiel : l'API les sert avec la liste des provenances. La couverture est aujourd'hui un texte à lire, pas un format exploitable par un programme. Pourquoi : ces informations changent à chaque collecte ; les mettre dans le référentiel obligerait à le republier. L'**ouverture par défaut** d'une source est écrite dans sa convention de partage (§5.3).
 
@@ -175,11 +176,11 @@ Un module au contrat est servi par défaut, dans un bloc à part, dès que sa do
 | Plan de financement | plans de financement et leurs lignes déclarées ; `besoins` | MEC (à venir), DUN (cofinancements), Fonds vert | SGPE (« prêts à financer »), MEC | au contrat |
 | Labels | codes déclarés par la source et labels calculés par l'API | MEC, DUN, Fonds vert, ADEME (déclarés) ; l'API (calculés) | tous ; l'ADEME pour son référentiel | au contrat |
 | Instruction | détails de l'instruction réservés à l'État (§4.6) | DUN, Fonds vert, agences de l'eau | services de l'État | facultatif |
-| Consortium | membres d'un projet porté à plusieurs | France 2030 | SGPE | facultatif |
+| Consortium | membres d'un projet porté à plusieurs | France 2030 | à confirmer (SGPE, §9) | facultatif |
 | Indicateurs | référentiel, valeurs par projet et par territoire | Fonds vert (extrants estimés), TeT | aucun nommé | gardés en base, non servis |
 | Opérations filles | aide mère, aides filles, bénéficiaire final (conventions de gestion déléguée) | ADEME | ADEME, tableaux de bord | à concevoir avec l'ADEME |
 
-Pourquoi ces choix. Plans et fiches, Programmes et contrats : TeT et MEC ont besoin de partager plans et fiches, et le suivi des CRTE en dépend ; les usages sont certains. Plan de financement : le SGPE en tire les projets « prêts à financer » et MEC le produit. Labels : les labels existent dans plusieurs référentiels, chacun versionné à part, ce qui exclut le noyau. Instruction : peu de champs sont réservés à l'État, et ils ne servent qu'à lui. Consortium, indicateurs, opérations filles : un producteur existe mais aucun usage n'est encore nommé ; les indicateurs demandent d'être faits bien ou pas du tout.
+Pourquoi ces choix. Plans et fiches, Programmes et contrats : TeT et MEC ont besoin de partager plans et fiches, et le suivi des CRTE en dépend ; les usages sont certains. Plan de financement : le SGPE en tire les projets « prêts à financer » et MEC le produit. Labels : les labels existent dans plusieurs référentiels, chacun versionné à part, ce qui exclut le noyau. Instruction : peu de champs sont réservés à l'État, et ils ne servent qu'à lui. Consortium, indicateurs, opérations filles : un producteur existe mais aucun usage n'est encore confirmé ; les indicateurs demandent d'être faits bien ou pas du tout.
 
 ### 4.2 Plans et fiches
 
@@ -187,11 +188,11 @@ Les objets sont imbriqués dans le projet, avec la clé `provenance` et `idSourc
 
 | Objet | Champs |
 |---|---|
-| plan | `provenance`*, `idSource`*, `nom`*, `type` (liste de codes du référentiel des types de plan ; un plan fusionné en porte plusieurs), `statut` (`En élaboration`, `Adopté`, `En révision`, `Clos`), `periodeDebut`, `periodeFin`, `dateApprobation`, `millesime`, `porteurs` (SIREN et rôle `Porteur` ou `Co-porteur`), `territoire` (codes préfixés), `description`, `documentUrl` |
+| plan | `provenance`*, `idSource`*, `nom`*, `type` (liste de codes du référentiel des types de plan ; un plan fusionné en porte plusieurs), `statut` (`En élaboration`, `Adopté`, `En révision`, `Clos`), `periodeDebut`, `periodeFin` (dates ; une période connue seulement en années n'est pas complétée au 1er janvier), `dateApprobation`, `millesime`, `porteurs` (SIREN et rôle `Porteur` ou `Co-porteur`), `territoire` (codes préfixés), `description`, `documentUrl` |
 | fiche action | `provenance`*, `idSource`*, `plans`* (clés des plans), `parent` (sous-action), `nom`*, `description`, `objectifs`, `typeAction` (tel que la source le nomme), `statut` (`À venir`, `En cours`, `Réalisé`, `En pause`, `Abandonné`, `À discuter`), `budgetPrevisionnelHT`, `budgetRealiseHT` (lignes en euros seulement ; les lignes en ETP ne sont pas reprises) |
-| liens | dans le projet : `plans`, `fiches` (clé, `statutLien`, `origine`) ; dans le financement : `plan` (plan ou fiche qu'une aide sert quand elle ne finance pas un projet) |
+| liens | dans le projet : `plans`, `fiches` (clé, `statutLien`, `origine`) ; dans le financement : `plan` (clé du plan) ou `fiche` (clé de la fiche action) qu'une aide sert quand elle ne finance pas un projet |
 
-Pourquoi. Un projet de territoire, comme un PCAET, est un plan ; ses fiches action disent ce que la collectivité veut faire, un projet les réalise. Les listes de valeurs de statut sont celles de TeT, pour éviter une table de conversion. `parent` existe parce qu'une part notable des fiches de TeT sont des sous-actions. Le lien entre un projet et une fiche ou un plan porte un `statutLien` parce que l'API peut le proposer ; un lien déclaré par une source est `Confirmé` d'emblée.
+Pourquoi. Un projet de territoire, comme un PCAET, est un plan ; ses fiches action disent ce que la collectivité veut faire, un projet les réalise. Les listes de valeurs de statut sont celles de TeT, pour éviter une table de conversion. `parent` existe parce qu'une part notable des fiches de TeT sont des sous-actions. Le lien entre un projet et une fiche ou un plan porte un `statutLien` parce que l'API peut le proposer ; un lien déclaré par une source est `Confirmé` d'emblée. Le financement a deux champs, `plan` et `fiche`, comme les liens du projet : dans une même source, un plan et une fiche peuvent avoir le même identifiant. Les bornes de la période d'un plan sont des dates, comme TeT les donne ; une année n'est pas une date (§3.2).
 
 ### 4.3 Programmes et contrats
 
@@ -227,12 +228,12 @@ Le module Instruction regroupe les détails de l'instruction que seuls les servi
 | projet | `budgetBase` | base sur laquelle le budget prévisionnel est exprimé : `Coût du projet`, `Dépenses éligibles`, `Dépenses d'un dossier` |
 | projet | `maitreOuvrageDelegueSiret` | SIRET du maître d'ouvrage délégué, distinct du porteur |
 | financement | `payeur` | organisme qui paie, quand il diffère de l'instructeur |
-| financement | `etatEngagement` | état de l'engagement dans Chorus : `En cours`, `Soldé`, `Clos`, `Sans paiement`, `Inconnu` ; dernière année connue ; vide si la source ne le donne pas |
+| financement | `etatEngagement` | état de l'engagement dans Chorus à la dernière année que donne la source : `En cours`, `Soldé`, `Clos`, `Sans paiement`, `Inconnu` ; vide si la source ne le donne pas |
 | financement | `referenceDecision`, `referenceAutre` | référence de la décision (délibération, séance, rapport) ; autre référence donnée par la source |
 | financement | `motifCloture`, `motifClotureConfiance` | motif d'une clôture sans aide (`Refusé`, `Abandonné`, `Annulé`) : `Non retenu` (crédits insuffisants, non programmé), `Inéligible`, `Retrait du porteur`, `Doublon`, `Incomplet`, `Travaux commencés`, `Autre financement`, `Inconnu`. Origine `Instruit` quand la source donne le motif ; `Calculé`, avec `motifClotureConfiance` de 0 à 1, quand l'API le déduit des motivations ; vide sinon. Ne modifie jamais `statut` |
-| financement | `assietteEligibleHT`, `tauxAide`, `rangPriorite` | dépenses retenues en € HT ; taux de l'aide ; rang de priorité donné par la préfecture |
+| financement | `assietteEligibleHT`, `tauxAide`, `rangPriorite` | dépenses retenues en € HT ; taux de l'aide, en pourcentage de 0 à 100 ; rang de priorité donné par la préfecture |
 
-Pourquoi. Ces champs servent l'instruction et le suivi par l'État ; les diffuser à tous exposerait des appréciations internes (rang de priorité, motif de clôture) sans utilité pour les autres consommateurs. Les regrouper en un bloc évite de gérer un niveau d'accès champ par champ : l'appelant reçoit le bloc ou ne le reçoit pas. Le motif de clôture est séparé du statut parce que le statut doit rester stable d'une source à l'autre (§3.3).
+Pourquoi. Ces champs servent l'instruction et le suivi par l'État ; les diffuser à tous exposerait des appréciations internes (rang de priorité, motif de clôture) sans utilité pour les autres consommateurs. Les regrouper en un bloc évite de gérer un niveau d'accès champ par champ : l'appelant reçoit le bloc ou ne le reçoit pas. Le motif de clôture est séparé du statut parce que le statut doit rester stable d'une source à l'autre (§3.3). Le taux est un pourcentage parce que les décisions l'écrivent ainsi.
 
 ### 4.7 Consortium
 
@@ -257,16 +258,17 @@ Les **indicateurs** (référentiel, valeurs par projet, valeurs par territoire, 
 L'API sert un projet consolidé, en JSON imbriqué ; c'est le seul contrat de lecture. Pourquoi : un contrat unique évite que deux formes divergent ; un export à plat éventuel s'en déduit. Chaque module est un bloc à part dans le projet ou le financement. L'API sert :
 
 - les champs du noyau et le `numeroProjet` ;
-- `provenances[]` : la clé (`provenance`, `idSource`) de chaque source qui a apporté le projet, sur chaque objet servi. Pourquoi : un partenaire vérifie que c'est bien sa donnée, ou que son projet a été rapproché d'un autre ;
+- `provenances[]` : la clé (`provenance`, `idSource`) de chaque source qui a apporté le projet, sur chaque objet servi, et ce que la source apporte (`apport` : `Projet`, `Fiche action`, `Plan`, `Financement`, `Marché` ; un marché public est une trace de dépense, jamais un projet ni un financement). Pourquoi : un partenaire vérifie que c'est bien sa donnée, ou que son projet a été rapproché d'un autre ; `apport` permet de reconnaître un projet déduit (§6) ;
 - `ouverture` sur chaque ligne (§5.3) ;
 - `origines` sur chaque objet servi (§5.2) ;
 - le porteur calculé : catégorie juridique, type d'acteur, nom (sauf personne physique, §5.4) ;
+- `porteurProtection` : `Personne physique` ou `Nature inconnue` quand la ligne est servie réduite (§5.4), absent sinon. Pourquoi : un champ vide peut venir de la source ou de la protection, et le consommateur doit savoir lequel ;
 - la collectivité responsable (`collectiviteResponsableSiren`, définie au §3.1) : celle que la source désigne, à défaut le porteur s'il est une collectivité, sinon rien ; jamais déduite du lieu du projet ni servie pour une personne physique ou un porteur de nature inconnue (§5.4) ;
 - la nature du projet : `Projet`, `Diagnostic` ou `Médiation`, calculée par un classifieur, origine `Calculé`, avec sa `natureObjetConfiance`. Elle complète la `finalite` des aides : tous les projets ne sont pas liés à une aide, et une aide et un projet peuvent avoir `Médiation` sans être liés ;
 - les labels (§4.5) et les rattachements aux plans et aux fiches, avec leur statut (`Proposé`, `Confirmé`, `Infirmé`) ;
 - les relations entre projets (`relations`) : type (`partie_de`, `succede_a`, `voisin_de`, `prepare`), numéro du projet lié, statut du lien ; établies par le registre, servies parce qu'elles sont utiles en lecture (projets liés dans MEC) ;
-- `financements[]` ; les financements rattachés à un plan ou en attente de rattachement sont servis par une ressource à part ;
-- les projets déduits d'un financement qui ne se rattache à aucun projet connu, marqués `Calculé`. Pourquoi : un financement sans projet compte dans un total ; le projet déduit le rend visible, en le disant.
+- `financements[]` : chaque financement est servi dans un projet ;
+- les projets déduits : chaque financement qui ne se rattache à aucun projet connu donne un projet déduit, qui le contient. Ce que l'API en déduit porte l'origine `Calculé` dans `origines`, et le projet se reconnaît à ses provenances, qui ont toutes l'`apport` `Financement` (§6). Pourquoi : un financement sans projet compte dans un total ; le projet déduit le rend visible, en le disant, et le consommateur peut l'exclure d'un décompte.
 
 ### 5.2 `origines`
 
@@ -300,12 +302,13 @@ Pourquoi : peu de champs sont réservés ; deux niveaux suffisent et se vérifie
 
 Tous les bénéficiaires sont dans le périmètre ; la protection s'applique à la dernière étape, dans la couche de lecture (read-model), sur une règle écrite une fois. Pourquoi : si chaque source devait l'appliquer, une seule omission suffirait à diffuser une donnée personnelle.
 
-- **Est une personne physique** : un porteur dont la catégorie juridique est de niveau 1 (personnes physiques : 1000 entrepreneur individuel, 1100 artisan-commerçant…) ou de niveau 2 (groupements de droit privé sans personnalité morale : 2110 indivision, 2310 groupement de fait entre personnes physiques…), c'est-à-dire un code à quatre chiffres qui commence par 1 ou 2 ; ou un porteur que la source désigne comme tel sans catégorie (civilité dans l'intitulé, catégorie publiée « Particulier », bourse, projet dont tous les bénéficiaires sont des entrepreneurs individuels). Le type d'acteur d'un groupement de niveau 2 reste `Autre`, sa ligne est anonymisée quand même.
-- **Une personne physique est servie comme une ligne anonyme** : `nom` = « Aide à une personne physique » (origine `Calculé`), pas de `description`, ni `porteurSiret` ni `porteurSiren`, ni `localisations`, pas de `collectiviteResponsableSiren`, et pour `implantation` le département seulement (`DEP-`), jamais la commune. Aucune participation à un programme territorial, c'est-à-dire qui désigne une commune ou un territoire plus fin que le département (Petites villes de demain, Action cœur de ville, Villages d'avenir, ORT, OPAH, CRTE…) ; les programmes nationaux (Fonds vert, France 2030…) et les labels thématiques restent. Restent aussi : montants, dates ou année, `financeur`, `programme`, `dispositif`, forme de l'aide. Quand la clé d'une source porte un SIRET ou un nom, `idSource` est servi sous la forme d'un identifiant opaque, stable d'un envoi à l'autre.
-- **Un porteur de nature inconnue** : un SIRET (14 chiffres) ou un SIREN (9 chiffres) bien formé qu'aucun référentiel ne confirme comme personne morale (ni catégorie juridique connue, ni SIREN d'une collectivité) et qui n'est pas une personne physique avérée : un entrepreneur individuel peut s'y cacher. La marque est posée par l'ETL, source par source, selon une règle commune et ce que la source sait de ses bénéficiaires ; la couche de lecture n'en déduit rien. Un SIREN ou un SIRET qui commence par 1 ou 2 n'est jamais de nature inconnue (numérotation INSEE du secteur public : une convention, non une preuve de la catégorie). Une personne physique n'est jamais aussi de nature inconnue. **Il est servi par son département seulement** : sa ligne garde son intitulé tel que publié, mais ni `porteurSiret`, ni `porteurSiren`, ni `collectiviteResponsableSiren`, ni commune (communes de `implantation`, `localisations`), ni programme territorial.
+- **Est une personne physique** : un porteur, un bénéficiaire d'une aide ou un membre d'un consortium dont la catégorie juridique est de niveau 1 (personnes physiques : 1000 entrepreneur individuel, 1100 artisan-commerçant…) ou de niveau 2 (groupements de droit privé sans personnalité morale : 2110 indivision, 2310 groupement de fait entre personnes physiques…), c'est-à-dire un code à quatre chiffres qui commence par 1 ou 2 ; ou une personne que la source désigne comme telle sans catégorie (civilité dans l'intitulé, catégorie publiée « Particulier », bourse, projet dont tous les bénéficiaires sont des entrepreneurs individuels). Le type d'acteur d'un groupement de niveau 2 reste `Autre`, sa ligne est anonymisée quand même.
+- **Un porteur personne physique est servi comme une ligne anonyme**, marquée `porteurProtection` = `Personne physique` : `nom` = « Aide à une personne physique » (origine `Calculé`), pas de `description`, ni `porteurSiret` ni `porteurSiren`, ni `localisations`, pas de `collectiviteResponsableSiren`, et pour `implantation` le département seulement (`DEP-`), jamais la commune. Aucune participation à un programme territorial, c'est-à-dire qui désigne une commune ou un territoire plus fin que le département (Petites villes de demain, Action cœur de ville, Villages d'avenir, ORT, OPAH, CRTE…) ; les programmes nationaux (Fonds vert, France 2030…) et les labels thématiques restent. Restent aussi : montants, dates ou année, `financeur`, `programme`, `dispositif`, forme de l'aide. Quand la clé d'une source porte un SIRET ou un nom, `idSource` est servi sous la forme d'un identifiant opaque, stable d'un envoi à l'autre.
+- **Un porteur de nature inconnue** : un SIRET (14 chiffres) ou un SIREN (9 chiffres) bien formé qu'aucun référentiel ne confirme comme personne morale (ni catégorie juridique connue, ni SIREN d'une collectivité) et qui n'est pas une personne physique avérée : un entrepreneur individuel peut s'y cacher. La marque est posée par l'ETL, source par source, selon une règle commune et ce que la source sait de ses bénéficiaires ; la couche de lecture n'en déduit rien. Un SIREN ou un SIRET qui commence par 1 ou 2 n'est jamais de nature inconnue (numérotation INSEE du secteur public : une convention, non une preuve de la catégorie). Une personne physique n'est jamais aussi de nature inconnue. **Il est servi par son département seulement**, marqué `porteurProtection` = `Nature inconnue` : sa ligne garde son intitulé tel que publié, mais ni `porteurSiret`, ni `porteurSiren`, ni `collectiviteResponsableSiren`, ni commune (communes de `implantation`, `localisations`), ni programme territorial.
+- **Un bénéficiaire d'une aide ou un membre d'un consortium** personne physique ou de nature inconnue : ni son SIRET ni son SIREN ne sont servis (`beneficiaireSiret` et `beneficiaireSiren` d'un financement ; `siret` et `siren` d'un membre).
 - Les valeurs de remplacement (intitulé neutre, département à la place des communes) portent l'origine `Calculé` dans `origines`.
 
-Pourquoi : un niveau 1 ou 2 couvre tous les cas où le porteur est un individu ou un groupement d'individus, pas seulement l'entrepreneur individuel ; le département seul empêche de retrouver une personne à partir d'une commune ; l'identifiant opaque garde la stabilité sans exposer un SIRET ou un nom.
+Pourquoi : un niveau 1 ou 2 couvre tous les cas où le porteur est un individu ou un groupement d'individus, pas seulement l'entrepreneur individuel ; le département seul empêche de retrouver une personne à partir d'une commune ; l'identifiant opaque garde la stabilité sans exposer un SIRET ou un nom ; un bénéficiaire ou un membre d'un consortium s'identifie comme un porteur, la protection ne dépend donc pas de son rôle.
 
 ## 6. Règles de lecture
 
@@ -316,7 +319,8 @@ Pourquoi : un niveau 1 ou 2 couvre tous les cas où le porteur est un individu o
 - **Lignes déclarées et lignes publiées ne s'additionnent pas.** Une ligne publiée remplace la ligne déclarée quand on sait les relier (même financeur et même `referenceDossier`) ; sinon les deux restent, chacune avec son `origine`.
 - **Deux sources publiées de la même aide ne s'additionnent pas non plus** (par exemple France 2030 et l'open data de l'ADEME). Une seule ligne, rapprochée par bénéficiaire et montant ; chaque source garde sa trace. Si les montants diffèrent, la ligne garde celui de l'organisme qui a pris la décision (l'instructeur), et la trace de chaque source garde le sien.
 - **Projets d'un territoire** : par `implantation`, jamais par le siège du porteur. **Projets d'une collectivité** : ceux qu'elle porte (`porteurSiren`) ou qu'elle suit (`collectiviteResponsableSiren`).
-- **Décompte de projets** : une ligne de source qui totalise plusieurs dossiers (par exemple le renouvellement forestier d'une direction régionale) n'est pas un projet et n'entre pas dans un décompte. Un projet déduit d'un financement (§5.1, `Calculé`) peut être exclu par le consommateur.
+- **Décompte de projets** : une ligne de source qui totalise plusieurs dossiers (par exemple le renouvellement forestier d'une direction régionale) n'est pas un projet et n'entre pas dans un décompte.
+- **Projet connu par ses seuls financements** : un projet dont toutes les provenances ont `apport` = `Financement` n'est connu que par ses financements ; c'est un projet déduit (§5.1). Il se repère par le champ `apport` de ses provenances ; un consommateur peut l'exclure d'un décompte.
 
 Pourquoi : ces règles évitent les trois erreurs de lecture les plus courantes : compter deux fois une même aide, additionner du déclaré et du publié, conclure d'une absence qu'il n'y a pas d'aide.
 
@@ -325,7 +329,7 @@ Pourquoi : ces règles évitent les trois erreurs de lecture les plus courantes 
 Le modèle de la base garde tout ce que le schéma ne publie pas, pour ne rien perdre (§1.2) :
 
 - identifiant interne et clés entre objets ;
-- traces complètes : type et identifiant de l'objet, apport, rapprochement, date de collecte, montant selon chaque source ;
+- traces complètes : type et identifiant de l'objet, rapprochement, date de collecte, montant selon chaque source ;
 - classifications complètes, avec origine, confiance et méthode ;
 - nature de l'objet, en dix classes qui aiguillent chaque entrée dans l'ETL (projet, diagnostic, intention, moyens, dispositif, médiation, fonctionnement…) ; seule la nature du projet à trois valeurs est servie. Pourquoi : les dix classes servent à router les entrées ; un consommateur n'a besoin que de savoir s'il s'agit d'un projet, d'un diagnostic ou d'une médiation ;
 - table de rattachement probable d'une aide de fonctionnement ou de moyens humains (projet, plan, fiche action), alimentée sans arbitrage et sans création de projet ;
@@ -367,3 +371,4 @@ Ces changements sont cassants. Ils sont annoncés aux consommateurs avant public
 8. Équipe de la base des aides : le référentiel des organismes, les programmes et l'identifiant d'une aide peuvent-ils être communs aux deux schémas ?
 9. Comité du schéma : sur les aides et les programmes, ce schéma vous suffit-il, ou manque-t-il des détails ?
 10. ADEME : une partie des fonds de l'État passe par vous, puis parfois par une collectivité ou un syndicat d'énergie qui les redistribue (Fonds chaleur). `financeur` et `instructeur` suffisent-ils à le décrire, ou faut-il un niveau de plus ?
+11. SGPE : utilisez-vous les membres d'un consortium (France 2030), et pour quel usage ? Un usage confirmé fait entrer le module Consortium au contrat (§1.2).
