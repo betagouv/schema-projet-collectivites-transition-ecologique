@@ -262,7 +262,7 @@ L'API sert un projet consolidé, en JSON imbriqué ; c'est le seul contrat de le
 - `ouverture` sur chaque ligne (§5.3) ;
 - `origines` sur chaque objet servi (§5.2) ;
 - le porteur calculé : catégorie juridique, type d'acteur, nom (sauf personne physique, §5.4) ;
-- `porteurProtection` : `Personne physique` ou `Nature inconnue` quand la ligne est servie réduite (§5.4), absent sinon. Pourquoi : un champ vide peut venir de la source ou de la protection, et le consommateur doit savoir lequel ;
+- `porteurProtection` : `Personne physique` ou `Nature inconnue` quand la ligne est servie réduite (§5.4), vide sinon (absent ou null, comme tout champ vide). Pourquoi : un champ vide peut venir de la source ou de la protection, et le consommateur doit savoir lequel ;
 - la collectivité responsable (`collectiviteResponsableSiren`, définie au §3.1) : celle que la source désigne, à défaut le porteur s'il est une collectivité, sinon rien ; jamais déduite du lieu du projet ni servie pour une personne physique ou un porteur de nature inconnue (§5.4) ;
 - la nature du projet : `Projet`, `Diagnostic` ou `Médiation`, calculée par un classifieur, origine `Calculé`, avec sa `natureObjetConfiance`. Elle complète la `finalite` des aides : tous les projets ne sont pas liés à une aide, et une aide et un projet peuvent avoir `Médiation` sans être liés ;
 - les labels (§4.5) et les rattachements aux plans et aux fiches, avec leur statut (`Proposé`, `Confirmé`, `Infirmé`) ;

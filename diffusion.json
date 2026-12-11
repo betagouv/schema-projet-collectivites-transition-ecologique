@@ -1074,11 +1074,15 @@
       ]
     },
     "porteurProtection": {
-      "description": "Pourquoi la ligne est servie réduite (§5.4) : Personne physique ou Nature inconnue. Absent quand la ligne n'est pas réduite.",
-      "type": "string",
+      "description": "Pourquoi la ligne est servie réduite (§5.4) : Personne physique ou Nature inconnue. Vide (absent ou null) quand la ligne n'est pas réduite.",
+      "type": [
+        "string",
+        "null"
+      ],
       "enum": [
         "Personne physique",
-        "Nature inconnue"
+        "Nature inconnue",
+        null
       ]
     },
     "origines": {
