@@ -1,0 +1,14 @@
+code,libelle,definition
+Commune,Commune,
+EPCI,EPCI,
+Syndicat,Syndicat,
+Département,Département,
+Région,Région,
+Autre collectivité,Autre collectivité,
+Établissement public local,Établissement public local,"Codes de catégorie juridique 731x à 737x hors EPCI et syndicats, 4140, 4150."
+Autre acteur public,Autre acteur public,
+SEM ou SPL,SEM ou SPL,
+Association,Association,
+Entreprise,Entreprise,
+Personne physique,Personne physique,
+Autre,Autre,

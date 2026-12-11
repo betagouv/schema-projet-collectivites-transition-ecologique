@@ -1,0 +1,8 @@
+code,libelle,definition
+Envisagé,Envisagé,"Inscrit à un plan de financement, aucun dossier déposé connu."
+Déposé,Déposé,"Dossier déposé, pas encore pris en instruction."
+En instruction,En instruction,Dossier en cours d'examen.
+Obtenu,Obtenu,Décision favorable.
+Refusé,Refusé,Décision défavorable. Un dossier classé sans suite devient Refusé ; le motif va dans motifCloture.
+Abandonné,Abandonné,"Clos sans décision sur le fond, seulement quand la source donne explicitement un état d'abandon."
+Annulé,Annulé,"Obtenu puis annulé, déchu ou retiré."

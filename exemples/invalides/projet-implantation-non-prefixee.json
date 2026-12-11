@@ -1,0 +1,52 @@
+{
+  "provenance": "mec",
+  "idSource": "exemple-projet-0001",
+  "nom": "Rénovation énergétique de l'école des Tilleuls",
+  "description": "Isolation des combles et remplacement de la chaudière au fioul par une pompe à chaleur.",
+  "porteurSiret": "00000000100017",
+  "porteurSiren": "000000001",
+  "implantation": [
+    "00001"
+  ],
+  "phase": "Opération",
+  "phaseStatut": "En cours",
+  "dateDebutPrevue": "2026-03-01",
+  "dateFinPrevue": "2027-06-30",
+  "dateDebutReelle": "2026-04-15",
+  "dateFinReelle": null,
+  "budgetPrevisionnelHT": 480000,
+  "collectiviteResponsableSiren": "000000001",
+  "financements": [
+    {
+      "provenance": "mec",
+      "idSource": "exemple-financement-0001",
+      "aideId": "exemple-aide-0001",
+      "financeur": "exemple-etat",
+      "programme": "exemple-fonds-vert",
+      "formeAide": "Subvention",
+      "finalite": "Investissement",
+      "statut": "Obtenu",
+      "statutSource": "Obtenu",
+      "dateStatut": "2026-02-10",
+      "montantDemande": 200000,
+      "montantAttribue": 180000,
+      "dateDepot": "2025-10-01",
+      "dateDecision": "2026-02-10",
+      "referenceDossier": "EXEMPLE-2025-0001",
+      "origine": "Déclaré"
+    },
+    {
+      "provenance": "mec",
+      "idSource": "exemple-financement-0002",
+      "financeur": "exemple-region",
+      "formeAide": "Subvention",
+      "finalite": "Investissement",
+      "statut": "Déposé",
+      "statutSource": "Demandé",
+      "dateStatut": "2026-01-20",
+      "montantDemande": 100000,
+      "dateDepot": "2026-01-20",
+      "origine": "Déclaré"
+    }
+  ]
+}

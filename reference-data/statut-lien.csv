@@ -1,0 +1,4 @@
+code,libelle,definition
+Proposé,Proposé,"Lien proposé par rapprochement, pas encore validé."
+Confirmé,Confirmé,Lien validé. Un lien déclaré par une source est Confirmé d'emblée.
+Infirmé,Infirmé,Lien proposé puis rejeté ; il ne disparaît pas.

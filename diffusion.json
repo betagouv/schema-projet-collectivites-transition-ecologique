@@ -1,0 +1,970 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Projets des collectivités et leurs financements : profil de diffusion",
+  "description": "Ce que l'API sert (§5) : un projet consolidé, en JSON imbriqué, avec ses financements et les modules au contrat, plus ce que l'API ajoute (provenances, origines, ouverture, porteur calculé, nature, relations). Le bloc instruction n'est présent que pour les services de l'État. Les définitions partagées sont dans schema.json. Spécification : specification.md.",
+  "version": "1.0.0",
+  "$ref": "#/$defs/projet",
+  "$defs": {
+    "projet": {
+      "title": "Projet servi",
+      "description": "Un projet consolidé servi par l'API (§5.1). Un champ vide est absent ou null.",
+      "type": "object",
+      "required": [
+        "nom",
+        "provenances",
+        "ouverture"
+      ],
+      "properties": {
+        "numeroProjet": {
+          "description": "Numéro d'immatriculation attribué par le registre, quand il existe.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nom": {
+          "description": "Intitulé du projet.",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "description": "Description du projet.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "porteurSiret": {
+          "$ref": "schema.json#/$defs/siret",
+          "description": "SIRET du porteur."
+        },
+        "porteurSiren": {
+          "$ref": "schema.json#/$defs/siren",
+          "description": "SIREN du porteur, quel que soit son type ; donné par la source quand elle n'a que lui."
+        },
+        "porteurRna": {
+          "$ref": "schema.json#/$defs/rna",
+          "description": "Numéro RNA d'une association sans SIRET."
+        },
+        "implantation": {
+          "description": "Lieux où le projet est physiquement situé, au niveau le plus fin connu, en codes préfixés COM-, DEP- ou REG-. Jamais le siège du porteur. Vide si le lieu est inconnu.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "schema.json#/$defs/codeGeographique"
+          },
+          "uniqueItems": true
+        },
+        "phase": {
+          "$ref": "schema.json#/$defs/phase"
+        },
+        "phaseStatut": {
+          "$ref": "schema.json#/$defs/phaseStatut"
+        },
+        "dateDebutPrevue": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date de début prévue."
+        },
+        "dateFinPrevue": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date de fin prévue."
+        },
+        "dateDebutReelle": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date de début effective."
+        },
+        "dateFinReelle": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date de fin effective."
+        },
+        "budgetPrevisionnelHT": {
+          "$ref": "schema.json#/$defs/montant",
+          "description": "Coût prévisionnel en euros hors taxes."
+        },
+        "collectiviteResponsableSiren": {
+          "$ref": "schema.json#/$defs/siren",
+          "description": "SIREN de la collectivité, ou du groupement de collectivités, dont le projet relève (§3.1) : celle que la source désigne comme responsable ; à défaut, le porteur s'il est une collectivité ; sinon rien. Jamais déduite du lieu du projet."
+        },
+        "localisations": {
+          "description": "Lieux précis (§3.1). Jamais servis pour un porteur personne physique ni de nature inconnue (§5.4).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/localisation"
+          }
+        },
+        "porteurCategorieJuridique": {
+          "description": "Catégorie juridique SIRENE du porteur, calculée par l'API (§5.1).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "porteurTypeActeur": {
+          "$ref": "#/$defs/typeActeur"
+        },
+        "porteurNom": {
+          "description": "Nom du porteur, calculé par l'API ; jamais servi pour une personne physique (§5.1, §5.4).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "natureObjet": {
+          "$ref": "#/$defs/natureObjet"
+        },
+        "natureObjetConfiance": {
+          "$ref": "schema.json#/$defs/confiance",
+          "description": "Confiance du classifieur de la nature du projet."
+        },
+        "provenances": {
+          "$ref": "#/$defs/provenances"
+        },
+        "origines": {
+          "$ref": "#/$defs/origines"
+        },
+        "ouverture": {
+          "$ref": "#/$defs/ouverture"
+        },
+        "financements": {
+          "description": "Financements du projet (§5.1).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/financement"
+          }
+        },
+        "relations": {
+          "description": "Relations avec d'autres projets (§5.1).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/relation"
+          }
+        },
+        "labels": {
+          "description": "Module Labels (§4.5) : labels déclarés et calculés, chacun avec son origine.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/label"
+          }
+        },
+        "plans": {
+          "description": "Module Plans et fiches (§4.2) : rattachements à des plans, avec leur statut.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/lien"
+          }
+        },
+        "fiches": {
+          "description": "Module Plans et fiches (§4.2) : rattachements à des fiches action, avec leur statut.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/lien"
+          }
+        },
+        "participations": {
+          "description": "Module Programmes et contrats (§4.3).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/participation"
+          }
+        },
+        "plansFinancement": {
+          "description": "Module Plan de financement (§4.4).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/planFinancement"
+          }
+        },
+        "besoins": {
+          "description": "Module Plan de financement (§4.4) : besoins déclarés, dont « Aide financière ».",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "instruction": {
+          "$ref": "#/$defs/instructionProjet"
+        }
+      },
+      "allOf": [
+        {
+          "description": "Règle (§5.4) : une personne physique est servie comme une ligne anonyme : ni description, ni SIRET, ni SIREN du porteur, ni localisations, ni collectivité responsable, et le département seulement pour implantation.",
+          "if": {
+            "required": [
+              "nom"
+            ],
+            "properties": {
+              "nom": {
+                "const": "Aide à une personne physique"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "description": {
+                "type": "null"
+              },
+              "porteurSiret": {
+                "type": "null"
+              },
+              "porteurSiren": {
+                "type": "null"
+              },
+              "porteurNom": {
+                "type": "null"
+              },
+              "collectiviteResponsableSiren": {
+                "type": "null"
+              },
+              "localisations": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 0
+                  }
+                ]
+              },
+              "implantation": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "pattern": "^DEP-"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "financement": {
+      "title": "Financement servi",
+      "description": "Une ligne de financement servie dans son projet (§5.1) : les champs du profil d'échange, plus ce que l'API ajoute.",
+      "type": "object",
+      "required": [
+        "provenances",
+        "statut",
+        "dateStatut",
+        "origine",
+        "ouverture"
+      ],
+      "properties": {
+        "financeur": {
+          "description": "Organisme qui apporte les fonds, dans le référentiel des organismes (§3.4). Obligatoire quand aideId est vide.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instructeur": {
+          "description": "Organisme qui instruit et décide, s'il diffère du financeur (référentiel des organismes).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "programme": {
+          "description": "Programme de financement dont relève l'aide (référentiel des programmes de financement).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aideId": {
+          "description": "Identifiant de l'aide dans la base des aides, au niveau où l'on dépose. Obligatoire quand financeur est vide.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dispositif": {
+          "description": "Mesure, appel ou ligne de programme, tel que la source le nomme.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "formeAide": {
+          "$ref": "schema.json#/$defs/formeAide"
+        },
+        "finalite": {
+          "$ref": "schema.json#/$defs/finalite"
+        },
+        "statut": {
+          "$ref": "schema.json#/$defs/statutFinancement"
+        },
+        "statutSource": {
+          "description": "Libellé d'origine du statut dans la source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dateStatut": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date à laquelle le statut a été constaté.",
+          "type": "string"
+        },
+        "montantDemande": {
+          "$ref": "schema.json#/$defs/montant",
+          "description": "Montant sollicité, en euros."
+        },
+        "montantAttribue": {
+          "$ref": "schema.json#/$defs/montant",
+          "description": "Montant de la décision favorable, en euros. Vide tant que la ligne n'est pas Obtenu ; reste rempli si la ligne passe ensuite à Annulé."
+        },
+        "montantPaye": {
+          "$ref": "schema.json#/$defs/montant",
+          "description": "Cumul versé, en euros. Vide si la source ne donne aucun versement."
+        },
+        "dateDepot": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date de dépôt du dossier."
+        },
+        "dateDecision": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date de la décision (accord ou refus). Vide si la source ne donne qu'une année."
+        },
+        "anneeProgrammation": {
+          "$ref": "schema.json#/$defs/annee",
+          "description": "Millésime ou exercice, quand la source ne donne que lui."
+        },
+        "referenceDossier": {
+          "description": "Numéro de dossier.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "numeroEngagementJuridique": {
+          "description": "Numéro d'engagement juridique Chorus.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "beneficiaireSiret": {
+          "$ref": "schema.json#/$defs/siret",
+          "description": "SIRET du bénéficiaire, s'il diffère du porteur du projet ou s'il n'y a pas de projet."
+        },
+        "beneficiaireSiren": {
+          "$ref": "schema.json#/$defs/siren",
+          "description": "SIREN du bénéficiaire, s'il diffère du porteur du projet ou s'il n'y a pas de projet. Clé de rattachement d'un financement sans projet."
+        },
+        "origine": {
+          "$ref": "#/$defs/origine",
+          "description": "Déclaré, Instruit, Publié ou Calculé (§2).",
+          "type": "string"
+        },
+        "planFinancement": {
+          "description": "Module Plan de financement (§4.4) : idSource du plan de financement de la ligne, dans la même provenance.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan": {
+          "description": "Module Plans et fiches (§4.2) : plan ou fiche action que l'aide sert quand elle ne finance pas un projet.",
+          "anyOf": [
+            {
+              "$ref": "schema.json#/$defs/cle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instruction": {
+          "$ref": "#/$defs/instructionFinancement"
+        },
+        "provenances": {
+          "$ref": "#/$defs/provenances"
+        },
+        "origines": {
+          "$ref": "#/$defs/origines"
+        },
+        "ouverture": {
+          "$ref": "#/$defs/ouverture"
+        }
+      },
+      "allOf": [
+        {
+          "description": "Règle (§3.2) : aideId ou financeur, au moins l'un des deux.",
+          "anyOf": [
+            {
+              "required": [
+                "aideId"
+              ],
+              "properties": {
+                "aideId": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "required": [
+                "financeur"
+              ],
+              "properties": {
+                "financeur": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "description": "Règle (§3.2) : montantAttribue est vide tant que la ligne n'est pas Obtenu (il reste rempli si la ligne passe à Annulé).",
+          "if": {
+            "required": [
+              "statut"
+            ],
+            "properties": {
+              "statut": {
+                "enum": [
+                  "Envisagé",
+                  "Déposé",
+                  "En instruction",
+                  "Refusé",
+                  "Abandonné"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "montantAttribue": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "description": "Règle (§3.2) : une ligne d'autofinancement ou d'emprunt est Déclaré, et son statut est Envisagé ou Obtenu.",
+          "if": {
+            "required": [
+              "formeAide"
+            ],
+            "properties": {
+              "formeAide": {
+                "enum": [
+                  "Autofinancement",
+                  "Emprunt"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "origine": {
+                "const": "Déclaré"
+              },
+              "statut": {
+                "enum": [
+                  "Envisagé",
+                  "Obtenu"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "description": "Règle (§4.6) : un motif de clôture ne s'applique qu'à une clôture sans aide (Refusé, Abandonné, Annulé).",
+          "if": {
+            "required": [
+              "instruction"
+            ],
+            "properties": {
+              "instruction": {
+                "type": "object",
+                "required": [
+                  "motifCloture"
+                ],
+                "properties": {
+                  "motifCloture": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "statut": {
+                "enum": [
+                  "Refusé",
+                  "Abandonné",
+                  "Annulé"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "localisation": {
+      "title": "Localisation servie",
+      "description": "Un point précis du projet (§3.1). Jamais servi pour un porteur personne physique ni de nature inconnue (§5.4).",
+      "type": "object",
+      "required": [
+        "ouverture"
+      ],
+      "properties": {
+        "adresse": {
+          "description": "Adresse.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "banId": {
+          "description": "Identifiant de l'adresse dans la Base adresse nationale.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rnbId": {
+          "description": "Identifiant du bâtiment dans le Référentiel national des bâtiments.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uai": {
+          "description": "Code UAI d'un établissement scolaire.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "latitude": {
+          "description": "Latitude en degrés décimaux.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "description": "Longitude en degrés décimaux.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -180,
+          "maximum": 180
+        },
+        "origine": {
+          "$ref": "#/$defs/origine"
+        },
+        "ouverture": {
+          "$ref": "#/$defs/ouverture"
+        }
+      }
+    },
+    "lien": {
+      "title": "Rattachement servi",
+      "description": "Rattachement du projet à un plan ou à une fiche action (§4.2, §5.1), avec son statut.",
+      "type": "object",
+      "required": [
+        "provenance",
+        "idSource",
+        "ouverture"
+      ],
+      "properties": {
+        "provenance": {
+          "description": "Code de la provenance de l'objet lié.",
+          "type": "string",
+          "minLength": 1
+        },
+        "idSource": {
+          "description": "Identifiant de l'objet lié dans sa source.",
+          "type": "string",
+          "minLength": 1
+        },
+        "statutLien": {
+          "$ref": "schema.json#/$defs/statutLien"
+        },
+        "origine": {
+          "$ref": "#/$defs/origine"
+        },
+        "ouverture": {
+          "$ref": "#/$defs/ouverture"
+        }
+      }
+    },
+    "participation": {
+      "title": "Participation servie",
+      "description": "Participation du projet à un programme ou à un contrat (§4.3).",
+      "type": "object",
+      "required": [
+        "programme",
+        "ouverture"
+      ],
+      "properties": {
+        "programme": {
+          "description": "Code du référentiel des programmes et contrats (§3.4) : CRTE, PVD, ACV, Villages d'avenir…",
+          "type": "string",
+          "minLength": 1
+        },
+        "millesime": {
+          "$ref": "schema.json#/$defs/annee",
+          "description": "Millésime de la participation."
+        },
+        "vague": {
+          "description": "Vague de sélection.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "codeProgramme": {
+          "description": "Identifiant du projet dans le programme.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "statut": {
+          "$ref": "schema.json#/$defs/statutParticipation"
+        },
+        "origine": {
+          "$ref": "#/$defs/origine"
+        },
+        "ouverture": {
+          "$ref": "#/$defs/ouverture"
+        }
+      }
+    },
+    "planFinancement": {
+      "title": "Plan de financement servi",
+      "description": "Un plan de financement du projet (§4.4).",
+      "type": "object",
+      "required": [
+        "provenance",
+        "idSource",
+        "typePlan",
+        "ouverture"
+      ],
+      "properties": {
+        "provenance": {
+          "description": "Code de la provenance (§3.4).",
+          "type": "string",
+          "minLength": 1
+        },
+        "idSource": {
+          "description": "Identifiant du plan dans la source, qui ne dépend pas de la version du plan.",
+          "type": "string",
+          "minLength": 1
+        },
+        "typePlan": {
+          "$ref": "schema.json#/$defs/typePlanFinancement"
+        },
+        "dateEtablissement": {
+          "$ref": "schema.json#/$defs/date",
+          "description": "Date d'établissement de cette version du plan."
+        },
+        "montantDepensesHT": {
+          "$ref": "schema.json#/$defs/montant",
+          "description": "Base de dépenses couverte, en euros hors taxes."
+        },
+        "ouverture": {
+          "$ref": "#/$defs/ouverture"
+        }
+      }
+    },
+    "label": {
+      "title": "Label servi",
+      "description": "Un label (§4.5) : code déclaré par la source ou label calculé par l'API.",
+      "type": "object",
+      "required": [
+        "nomenclature",
+        "code",
+        "ouverture"
+      ],
+      "properties": {
+        "nomenclature": {
+          "$ref": "schema.json#/$defs/nomenclatureLabel"
+        },
+        "code": {
+          "description": "Code dans la version en vigueur du référentiel de la nomenclature.",
+          "type": "string",
+          "minLength": 1
+        },
+        "valeur": {
+          "description": "Pour Budget vert : Favorable, Neutre, Défavorable ou Non coté.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origine": {
+          "$ref": "#/$defs/origine"
+        },
+        "confiance": {
+          "$ref": "schema.json#/$defs/confiance",
+          "description": "Confiance du classifieur, de 0 à 1, quand l'origine est Calculé."
+        },
+        "methode": {
+          "description": "Version de la méthode de calcul.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ouverture": {
+          "$ref": "#/$defs/ouverture"
+        }
+      },
+      "allOf": [
+        {
+          "description": "Règle (§2) : la confiance n'est portée que par une valeur Calculé.",
+          "if": {
+            "required": [
+              "confiance"
+            ],
+            "properties": {
+              "confiance": {
+                "type": "number"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "origine"
+            ],
+            "properties": {
+              "origine": {
+                "const": "Calculé"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "relation": {
+      "title": "Relation entre projets",
+      "description": "Relation établie par le registre entre ce projet et un autre (§5.1).",
+      "type": "object",
+      "required": [
+        "type",
+        "numeroProjet"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/typeRelation"
+        },
+        "numeroProjet": {
+          "description": "Numéro du projet lié.",
+          "type": "string",
+          "minLength": 1
+        },
+        "statutLien": {
+          "$ref": "schema.json#/$defs/statutLien"
+        }
+      }
+    },
+    "instructionProjet": {
+      "title": "Instruction du projet (module Instruction)",
+      "description": "Module Instruction (§4.6). Présent seulement pour les services de l'État, absent pour les autres appelants.",
+      "type": "object",
+      "properties": {
+        "budgetBase": {
+          "$ref": "schema.json#/$defs/budgetBase"
+        },
+        "maitreOuvrageDelegueSiret": {
+          "$ref": "schema.json#/$defs/siret",
+          "description": "SIRET du maître d'ouvrage délégué, distinct du porteur."
+        }
+      }
+    },
+    "instructionFinancement": {
+      "title": "Instruction du financement (module Instruction)",
+      "description": "Module Instruction (§4.6). Présent seulement pour les services de l'État, absent pour les autres appelants.",
+      "type": "object",
+      "properties": {
+        "payeur": {
+          "description": "Organisme qui paie, quand il diffère de l'instructeur.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "etatEngagement": {
+          "$ref": "schema.json#/$defs/etatEngagement"
+        },
+        "referenceDecision": {
+          "description": "Référence de la décision (délibération, séance, rapport).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "referenceAutre": {
+          "description": "Autre référence donnée par la source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "motifCloture": {
+          "$ref": "schema.json#/$defs/motifCloture"
+        },
+        "assietteEligibleHT": {
+          "$ref": "schema.json#/$defs/montant",
+          "description": "Dépenses retenues, en euros hors taxes."
+        },
+        "tauxAide": {
+          "description": "Taux de l'aide.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "rangPriorite": {
+          "description": "Rang de priorité donné par la préfecture.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "motifClotureConfiance": {
+          "$ref": "schema.json#/$defs/confiance",
+          "description": "Confiance du motif de clôture quand l'API le déduit des motivations (origine Calculé)."
+        }
+      }
+    },
+    "origine": {
+      "description": "Qui répond de la donnée (§2) : Déclaré, Instruit, Publié, ou Calculé (déduit par l'API).",
+      "enum": [
+        "Déclaré",
+        "Instruit",
+        "Publié",
+        "Calculé",
+        null
+      ]
+    },
+    "ouverture": {
+      "description": "Ouverture de la ligne (§2, §5.3) : ouvert, public_sans_licence ou interne. Une ligne bloque n'est jamais servie.",
+      "type": "string",
+      "enum": [
+        "ouvert",
+        "public_sans_licence",
+        "interne"
+      ]
+    },
+    "provenances": {
+      "description": "Clé de chaque source qui a apporté l'objet (§5.1).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "schema.json#/$defs/cle"
+      }
+    },
+    "origines": {
+      "description": "Pour chaque champ dont la valeur a été choisie entre plusieurs sources ou calculée : la provenance retenue et l'origine (§5.2). Un champ absent vient tel quel de la seule provenance de l'objet.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "provenance",
+          "origine"
+        ],
+        "properties": {
+          "provenance": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origine": {
+            "$ref": "#/$defs/origine",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "natureObjet": {
+      "description": "Nature du projet (§5.1), calculée par un classifieur, origine Calculé.",
+      "enum": [
+        "Projet",
+        "Diagnostic",
+        "Médiation",
+        null
+      ]
+    },
+    "typeActeur": {
+      "description": "Type d'acteur du porteur, lu dans SIRENE par l'API (§3.4).",
+      "enum": [
+        "Commune",
+        "EPCI",
+        "Syndicat",
+        "Département",
+        "Région",
+        "Autre collectivité",
+        "Établissement public local",
+        "Autre acteur public",
+        "SEM ou SPL",
+        "Association",
+        "Entreprise",
+        "Personne physique",
+        "Autre",
+        null
+      ]
+    },
+    "typeRelation": {
+      "description": "Type de relation entre deux projets (§5.1).",
+      "type": "string",
+      "enum": [
+        "partie_de",
+        "succede_a",
+        "voisin_de",
+        "prepare"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+title: "Projets des collectivités et leurs financements"
+description: "Schéma commun des projets des collectivités et de leurs financements : ce qu'une source envoie (profil d'échange) et ce que l'API Projets Collectivités sert (profil de diffusion)."
+homepage: "https://github.com/betagouv/schema-projet-collectivites-transition-ecologique"
+
+schemas:
+  -
+    path: "schema.json"
+    title: "Profil d'échange : un projet avec ses financements, ou un financement seul"
+  -
+    path: "diffusion.json"
+    title: "Profil de diffusion : un projet servi par l'API"

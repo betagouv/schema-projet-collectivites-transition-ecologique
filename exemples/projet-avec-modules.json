@@ -1,0 +1,167 @@
+{
+  "provenance": "mec",
+  "idSource": "exemple-projet-0002",
+  "nom": "Réseau de chaleur du quartier des Prés",
+  "porteurSiren": "000000003",
+  "implantation": [
+    "COM-00001",
+    "COM-00002"
+  ],
+  "localisations": [
+    {
+      "adresse": "1 rue de l'Exemple, 00000 Commune-Exemple",
+      "latitude": 46.5,
+      "longitude": 2.5,
+      "origine": "Déclaré"
+    }
+  ],
+  "phase": "Étude",
+  "budgetPrevisionnelHT": 2300000,
+  "collectiviteResponsableSiren": "000000003",
+  "plansTransition": [
+    {
+      "provenance": "exemple-plans",
+      "idSource": "exemple-plan-0001",
+      "nom": "Plan climat-air-énergie territorial de la communauté exemple",
+      "type": [
+        "PCAET"
+      ],
+      "statut": "Adopté",
+      "periodeDebut": "2024-01-01",
+      "periodeFin": "2029-12-31",
+      "dateApprobation": "2024-02-15",
+      "porteurs": [
+        {
+          "siren": "000000003",
+          "role": "Porteur"
+        }
+      ],
+      "territoire": [
+        "COM-00001",
+        "COM-00002",
+        "COM-00003"
+      ]
+    }
+  ],
+  "fichesAction": [
+    {
+      "provenance": "exemple-plans",
+      "idSource": "exemple-fiche-0001",
+      "plans": [
+        {
+          "provenance": "exemple-plans",
+          "idSource": "exemple-plan-0001"
+        }
+      ],
+      "nom": "Développer les réseaux de chaleur renouvelable",
+      "statut": "En cours",
+      "budgetPrevisionnelHT": 3000000,
+      "labels": [
+        {
+          "nomenclature": "Thématique",
+          "code": "exemple-reseaux-de-chaleur",
+          "origine": "Déclaré"
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "provenance": "exemple-plans",
+      "idSource": "exemple-plan-0001",
+      "statutLien": "Confirmé",
+      "origine": "Déclaré"
+    }
+  ],
+  "fiches": [
+    {
+      "provenance": "exemple-plans",
+      "idSource": "exemple-fiche-0001",
+      "statutLien": "Confirmé",
+      "origine": "Déclaré"
+    }
+  ],
+  "participations": [
+    {
+      "programme": "exemple-crte",
+      "millesime": 2025,
+      "statut": "Retenu",
+      "origine": "Déclaré"
+    }
+  ],
+  "plansFinancement": [
+    {
+      "provenance": "mec",
+      "idSource": "exemple-plan-financement-0001",
+      "typePlan": "Intention",
+      "dateEtablissement": "2026-05-04",
+      "montantDepensesHT": 2300000
+    }
+  ],
+  "besoins": [
+    "Aide financière"
+  ],
+  "labels": [
+    {
+      "nomenclature": "Levier SGPE",
+      "code": "exemple-levier-reseaux-de-chaleur",
+      "origine": "Déclaré"
+    },
+    {
+      "nomenclature": "Budget vert",
+      "code": "exemple-axe-attenuation",
+      "valeur": "Favorable",
+      "origine": "Déclaré"
+    }
+  ],
+  "instruction": {
+    "budgetBase": "Coût du projet"
+  },
+  "consortium": [
+    {
+      "siren": "000000004",
+      "role": "Partenaire",
+      "origine": "Déclaré"
+    }
+  ],
+  "financements": [
+    {
+      "provenance": "mec",
+      "idSource": "exemple-ligne-plan-0001",
+      "planFinancement": "exemple-plan-financement-0001",
+      "financeur": "exemple-ademe",
+      "formeAide": "Subvention",
+      "finalite": "Étude",
+      "statut": "Envisagé",
+      "dateStatut": "2026-05-04",
+      "montantDemande": 60000,
+      "origine": "Déclaré"
+    },
+    {
+      "provenance": "mec",
+      "idSource": "exemple-ligne-plan-0002",
+      "planFinancement": "exemple-plan-financement-0001",
+      "financeur": "exemple-communaute",
+      "formeAide": "Autofinancement",
+      "statut": "Envisagé",
+      "dateStatut": "2026-05-04",
+      "montantDemande": 40000,
+      "origine": "Déclaré"
+    },
+    {
+      "provenance": "mec",
+      "idSource": "exemple-ligne-plan-0003",
+      "financeur": "exemple-departement",
+      "formeAide": "Subvention",
+      "finalite": "Étude",
+      "statut": "Refusé",
+      "statutSource": "Non Obtenu",
+      "dateStatut": "2026-04-02",
+      "montantDemande": 20000,
+      "origine": "Déclaré",
+      "instruction": {
+        "motifCloture": "Non retenu"
+      }
+    }
+  ]
+}

@@ -1,68 +1,65 @@
-import json
-import re
-import os
+"""Vérifie la version du schéma.
 
-pattern = r"v?\d+\.\d+\.\d+"
+- Chaque schéma déclaré dans schemas.yml porte une clé `version` au format X.Y.Z, la même partout.
+- Aucune autre chaîne du schéma ne cite une version différente.
+- Le CHANGELOG a une entrée pour cette version.
+- Sur un tag, le tag vaut `v` suivi de cette version.
+"""
+
+import json
+import os
+import re
+
+import yaml
+
+MOTIF = r"v?\d+\.\d+\.\d+"
 
 
 def check(obj, version, parents=""):
-    """
-    This functions recursively parses all fields in the schema looking for
-    version names that would not be the same as the one mentionned
-    in the 'version' field
-    """
+    """Parcourt le schéma et relève les chaînes qui citent une autre version."""
     errors = []
-    # if field is a string, we check for a potential version
     if isinstance(obj, str):
-        tmp = re.search(pattern, obj)
-        if tmp and tmp[0] != version:
-            errors += [(parents, tmp[0])]
-    # if field is a list, we check every item
+        for found in re.findall(MOTIF, obj):
+            if found.lstrip("v") != version:
+                errors.append((parents, found))
     elif isinstance(obj, list):
-        for idx, k in enumerate(obj):
-            errors += check(k, version, parents=parents + f"[{str(idx)}]")
-    # if field is a dict, we check every value
+        for idx, item in enumerate(obj):
+            errors += check(item, version, parents=f"{parents}[{idx}]")
     elif isinstance(obj, dict):
-        for k in obj:
-            # not checking the fields
-            if k != "fields":
-                errors += check(
-                    obj[k],
-                    version,
-                    parents=parents + "." + k if parents else k
-                )
+        for key, value in obj.items():
+            errors += check(value, version, parents=f"{parents}.{key}" if parents else key)
     return errors
 
 
-to_check = []
+with open("schemas.yml", encoding="utf-8") as f:
+    conf = yaml.safe_load(f)
 
-if "schema.json" in os.listdir():
-    to_check.append("schema.json")
-
-elif "datapackage.json" in os.listdir():
-    with open("datapackage.json", "r") as f:
-        datapackage = json.load(f)
-    for r in datapackage["resources"]:
-        if "schema" in r:
-            if isinstance(r["schema"], str):  # Schema is a path
-                to_check.append(r["schema"])
-            elif isinstance(r["schema"], dict):  # Inline schema
-                continue  # Skip inline schemas as they don't have versions
-
-else:
-    raise Exception("No required file found")
-
-for schema_path in to_check:
-    with open(schema_path, "r") as f:
+versions = {}
+for entry in conf["schemas"]:
+    with open(entry["path"], encoding="utf-8") as f:
         schema = json.load(f)
-    version = schema["version"]
-
+    version = schema.get("version")
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise Exception(f"{entry['path']} : clé version absente ou mal formée ({version!r})")
     errors = check(schema, version)
     if errors:
-        message = (
-            f"Versions are mismatched within the schema '{schema['name']}', "
-            f"expected version '{version}' but:"
-        )
-        for e in errors:
-            message += f"\n- {e[0]} has version '{e[1]}'"
+        message = f"{entry['path']} : version {version} attendue, mais :"
+        for path, found in errors:
+            message += f"\n- {path} cite la version {found}"
         raise Exception(message)
+    versions[entry["path"]] = version
+
+if len(set(versions.values())) != 1:
+    raise Exception(f"Les schémas n'ont pas la même version : {versions}")
+version = next(iter(versions.values()))
+
+with open("CHANGELOG.md", encoding="utf-8") as f:
+    changelog = f.read()
+if not re.search(rf"^## {re.escape(version)}\b", changelog, flags=re.M):
+    raise Exception(f"CHANGELOG.md : pas d'entrée « ## {version} »")
+
+ref = os.environ.get("GITHUB_REF", "")
+if ref.startswith("refs/tags/") and ref != f"refs/tags/v{version}":
+    raise Exception(f"Le tag {ref.removeprefix('refs/tags/')} ne correspond pas à la version {version}")
+
+print(f"Version {version} cohérente : {', '.join(versions)}, CHANGELOG.md")

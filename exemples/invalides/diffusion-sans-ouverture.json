@@ -1,0 +1,91 @@
+{
+  "numeroProjet": "EXEMPLE-0001",
+  "nom": "Rénovation énergétique de l'école des Tilleuls",
+  "description": "Isolation des combles et remplacement de la chaudière au fioul par une pompe à chaleur.",
+  "porteurSiret": "00000000100017",
+  "porteurSiren": "000000001",
+  "porteurCategorieJuridique": "7210",
+  "porteurTypeActeur": "Commune",
+  "porteurNom": "Commune exemple",
+  "collectiviteResponsableSiren": "000000001",
+  "implantation": [
+    "COM-00001"
+  ],
+  "phase": "Opération",
+  "phaseStatut": "En cours",
+  "dateDebutPrevue": "2026-03-01",
+  "dateFinPrevue": "2027-06-30",
+  "budgetPrevisionnelHT": 480000,
+  "natureObjet": "Projet",
+  "natureObjetConfiance": 0.93,
+  "provenances": [
+    {
+      "provenance": "mec",
+      "idSource": "exemple-projet-0001"
+    },
+    {
+      "provenance": "exemple-instruction",
+      "idSource": "exemple-dossier-0042"
+    }
+  ],
+  "origines": {
+    "budgetPrevisionnelHT": {
+      "provenance": "mec",
+      "origine": "Déclaré"
+    },
+    "natureObjet": {
+      "provenance": "mec",
+      "origine": "Calculé"
+    }
+  },
+  "labels": [
+    {
+      "nomenclature": "Thématique",
+      "code": "exemple-renovation-batiments",
+      "origine": "Calculé",
+      "confiance": 0.88,
+      "methode": "exemple-methode-1",
+      "ouverture": "ouvert"
+    }
+  ],
+  "participations": [
+    {
+      "programme": "exemple-crte",
+      "millesime": 2025,
+      "statut": "Retenu",
+      "origine": "Déclaré",
+      "ouverture": "ouvert"
+    }
+  ],
+  "relations": [
+    {
+      "type": "succede_a",
+      "numeroProjet": "EXEMPLE-0000",
+      "statutLien": "Confirmé"
+    }
+  ],
+  "financements": [
+    {
+      "aideId": "exemple-aide-0001",
+      "financeur": "exemple-etat",
+      "programme": "exemple-fonds-vert",
+      "formeAide": "Subvention",
+      "finalite": "Investissement",
+      "statut": "Obtenu",
+      "statutSource": "Obtenu",
+      "dateStatut": "2026-02-10",
+      "montantDemande": 200000,
+      "montantAttribue": 180000,
+      "dateDecision": "2026-02-10",
+      "referenceDossier": "EXEMPLE-2025-0001",
+      "origine": "Déclaré",
+      "provenances": [
+        {
+          "provenance": "mec",
+          "idSource": "exemple-financement-0001"
+        }
+      ],
+      "ouverture": "ouvert"
+    }
+  ]
+}

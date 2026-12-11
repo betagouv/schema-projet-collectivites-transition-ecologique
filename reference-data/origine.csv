@@ -1,0 +1,5 @@
+code,libelle,definition
+Déclaré,Déclaré,"Saisi par le porteur (MEC, formulaire de demande)."
+Instruit,Instruit,"Établi par un service instructeur (annotations de la DUN, décision)."
+Publié,Publié,"Publié par le financeur ou l'autorité (open data, API d'un financeur)."
+Calculé,Calculé,"Déduit par l'API (rapprochement, correspondance, classification). N'existe que dans le profil de diffusion."
