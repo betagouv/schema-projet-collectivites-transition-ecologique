@@ -1,0 +1,11 @@
+code,libelle,definition
+Subvention,Subvention,
+Dotation,Dotation,
+Avance remboursable,Avance remboursable,
+Prêt,Prêt,
+Garantie,Garantie,
+Ingénierie,Ingénierie,
+Autofinancement,Autofinancement,Ligne d'un plan de financement : le financeur est le porteur du projet ; jamais comptée dans les aides publiques.
+Emprunt,Emprunt,Ligne d'un plan de financement : le financeur est le porteur du projet ; jamais comptée dans les aides publiques.
+Mécénat,Mécénat,Ligne d'un plan de financement ; jamais comptée dans les aides publiques.
+Autre,Autre,

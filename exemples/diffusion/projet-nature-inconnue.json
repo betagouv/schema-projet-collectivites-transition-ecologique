@@ -1,0 +1,41 @@
+{
+  "nom": "Installation de panneaux solaires sur un hangar agricole",
+  "implantation": [
+    "DEP-00"
+  ],
+  "porteurProtection": "Nature inconnue",
+  "provenances": [
+    {
+      "provenance": "exemple-liste-publiee",
+      "idSource": "exemple-ligne-0009",
+      "apport": "Financement"
+    }
+  ],
+  "origines": {
+    "implantation": {
+      "provenance": "exemple-liste-publiee",
+      "origine": "Calculé"
+    }
+  },
+  "ouverture": "ouvert",
+  "financements": [
+    {
+      "financeur": "exemple-region",
+      "formeAide": "Subvention",
+      "finalite": "Investissement",
+      "statut": "Obtenu",
+      "dateStatut": "2026-03-01",
+      "montantAttribue": 8000,
+      "anneeProgrammation": 2026,
+      "origine": "Publié",
+      "provenances": [
+        {
+          "provenance": "exemple-liste-publiee",
+          "idSource": "exemple-ligne-0009",
+          "apport": "Financement"
+        }
+      ],
+      "ouverture": "ouvert"
+    }
+  ]
+}

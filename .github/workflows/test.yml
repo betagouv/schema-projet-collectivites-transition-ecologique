@@ -2,33 +2,24 @@ name: Vérification du respect des spécifications
 
 on:
   push:
+  pull_request:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - uses: actions/setup-python@v4
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
       with:
-        python-version: '3.10'
-    - name: Cache pip
-      uses: actions/cache@v3
-      with:
-        path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
-        restore-keys: |
-          ${{ runner.os }}-pip-
-          ${{ runner.os }}-
+        python-version: "3.12"
+        cache: pip
     - name: Installation des dépendances
       run: pip install -r requirements.txt
-    - name: Vérification du schéma projets-territoire et des fichiers d'exemples associés
+    - name: Schémas, exemples valides et invalides, listes de valeurs
+      run: python tests/verifier_depot.py
+    - name: Validation des exemples avec l'outil indiqué dans le README
       run: |
-        frictionless validate --type schema projets-territoire/schema.json
-        frictionless validate --schema projets-territoire/schema.json projets-territoire/exemple-valide.csv
-    - name: Vérification du schéma collectivites et des fichiers d'exemples associés
-      run: |
-        frictionless validate --type schema collectivites/schema.json
-        frictionless validate --schema collectivites/schema.json collectivites/exemple-valide.csv
-    - name: Vérification du datapackage
-      run: |
-        frictionless validate datapackage.json
+        check-jsonschema --check-metaschema schema.json diffusion.json
+        check-jsonschema --schemafile schema.json exemples/*.json
+        check-jsonschema --schemafile diffusion.json exemples/diffusion/*.json
+        python scripts/valider_jsonl.py exemples/envoi.jsonl

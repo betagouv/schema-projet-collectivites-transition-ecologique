@@ -1,0 +1,42 @@
+{
+  "nom": "Aide à une personne physique",
+  "implantation": [
+    "COM-00001"
+  ],
+  "porteurTypeActeur": "Personne physique",
+  "porteurProtection": "Personne physique",
+  "provenances": [
+    {
+      "provenance": "exemple-liste-publiee",
+      "idSource": "exemple-opaque-7f3a",
+      "apport": "Financement"
+    }
+  ],
+  "origines": {
+    "nom": {
+      "provenance": "exemple-liste-publiee",
+      "origine": "Calculé"
+    }
+  },
+  "ouverture": "ouvert",
+  "financements": [
+    {
+      "financeur": "exemple-region",
+      "programme": "exemple-feader",
+      "formeAide": "Subvention",
+      "statut": "Obtenu",
+      "dateStatut": "2025-09-01",
+      "montantAttribue": 12000,
+      "anneeProgrammation": 2025,
+      "origine": "Publié",
+      "provenances": [
+        {
+          "provenance": "exemple-liste-publiee",
+          "idSource": "exemple-opaque-7f3a",
+          "apport": "Financement"
+        }
+      ],
+      "ouverture": "ouvert"
+    }
+  ]
+}

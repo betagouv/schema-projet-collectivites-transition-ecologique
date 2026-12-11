@@ -1,0 +1,17 @@
+{
+  "provenance": "exemple-instruction",
+  "idSource": "exemple-dossier-0042",
+  "projet": "exemple-projet-0042",
+  "aideId": "exemple-aide-0002",
+  "dispositif": "Dotation d'équipement, appel 2026",
+  "formeAide": "Dotation",
+  "finalite": "Investissement",
+  "statut": "En instruction",
+  "statutSource": "en_instruction",
+  "dateStatut": "18/03/2026",
+  "montantDemande": 64000,
+  "dateDepot": "2026-01-31",
+  "referenceDossier": "EXEMPLE-DOSSIER-0042",
+  "beneficiaireSiren": "000000001",
+  "origine": "Instruit"
+}

@@ -1,0 +1,5 @@
+code,libelle,definition
+ouvert,Ouvert,Publiable en open data.
+public_sans_licence,Public sans licence,"Public, mais sans licence de réutilisation."
+interne,Interne,Réservé aux services de l'État habilités.
+bloque,Bloqué,Servi à personne.

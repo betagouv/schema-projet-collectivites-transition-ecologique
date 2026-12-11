@@ -1,0 +1,18 @@
+{
+  "provenance": "exemple-liste-publiee",
+  "idSource": "exemple-ligne-0008",
+  "plan": {
+    "provenance": "exemple-plans",
+    "idSource": "exemple-plan-0002"
+  },
+  "financeur": "exemple-agence-eau",
+  "dispositif": "Animation d'un schéma d'aménagement et de gestion des eaux",
+  "formeAide": "Subvention",
+  "finalite": "Moyens humains",
+  "statut": "Obtenu",
+  "statutSource": "liste de décisions",
+  "dateStatut": "2026-06-30",
+  "montantAttribue": 35000,
+  "anneeProgrammation": 2026,
+  "origine": "Publié"
+}
